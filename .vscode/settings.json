@@ -1,0 +1,12 @@
+{
+    "java.compile.nullAnalysis.mode": "disabled",
+    "java.jdt.ls.lombokSupport.enabled": true,
+    "java.configuration.runtimes": [
+        {
+            "name": "JavaSE-17",
+            "path": "/home/kabilkumar/jdk17",
+            "default": true
+        }
+    ],
+    "java.jdt.ls.java.home": "/home/kabilkumar/jdk17"
+}
