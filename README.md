@@ -66,11 +66,11 @@ http://localhost:5173
 
 The backend seeds these development users:
 
-| Username | Password | Role |
-| --- | --- | --- |
-| `admin` | `admin123` | Admin |
-| `staff` | `staff123` | Staff |
-| `worker` | `worker123` | Worker |
+| Username |Role |
+| --- | --- |
+| `admin` | Admin |
+| `staff` | Staff |
+| `worker` | Worker |
 
 ## Verify
 
