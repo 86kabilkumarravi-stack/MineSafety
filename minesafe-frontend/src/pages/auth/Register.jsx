@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import * as authService from '../../services/authService';
 import { validatePassword } from '../../utils/validators';
 import BrandLogo from '../../components/common/BrandLogo';
@@ -23,6 +24,7 @@ const Register = () => {
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -38,12 +40,12 @@ const Register = () => {
     setSuccess('');
 
     if (!validatePassword(formData.password)) {
-      setError('Password must be at least 6 characters long');
+      setError(t('passwordTooShort'));
       return;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
+      setError(t('passwordsDoNotMatch'));
       return;
     }
 
@@ -51,12 +53,12 @@ const Register = () => {
     try {
       const { confirmPassword, ...payload } = formData;
       await authService.register(payload);
-      setSuccess('Registration successful! Redirecting to login...');
+      setSuccess(t('registrationSuccessfulRedirecting'));
       setTimeout(() => {
         navigate('/login');
       }, 2000);
     } catch (err) {
-      setError(err.response?.data?.message || err.message || 'Registration failed');
+      setError(err.response?.data?.message || err.message || t('registrationFailed'));
     } finally {
       setLoading(false);
     }
@@ -65,7 +67,7 @@ const Register = () => {
   const handleGoogleRegister = () => {
     const googleAuthUrl = authService.getGoogleAuthUrl();
     if (!googleAuthUrl) {
-      setError('Google sign-up is not configured yet. Add VITE_GOOGLE_AUTH_URL after enabling Google OAuth on the backend.');
+      setError(t('googleSignUpNotConfigured'));
       return;
     }
     window.location.href = googleAuthUrl;
@@ -97,7 +99,7 @@ const Register = () => {
           <BrandLogo size={52} />
           <div>
             <strong>MineSafe</strong>
-            <small>Create an account</small>
+            <small>{t('createAccount')}</small>
           </div>
         </div>
         
@@ -106,12 +108,12 @@ const Register = () => {
         
         <div className="form-grid" style={{ gap: '12px' }}>
           <label className="field">
-            Full Name
+            {t('Full Name')}
             <input name="fullName" autoComplete="off" value={formData.fullName || formData.name || ''} onChange={(e) => setFormData({ ...formData, fullName: e.target.value, name: e.target.value })} />
           </label>
 
           <label className="field">
-            Username *
+            {t('Username *')}
             <input
               name="username"
               autoComplete="off"
@@ -124,13 +126,13 @@ const Register = () => {
           </label>
           
           <label className="field">
-            Email *
+            {t('Email *')}
             <input name="email" type="email" autoComplete="off" value={formData.email} onChange={handleChange} required />
           </label>
           
           <div className="password-pair">
             <label className="field">
-              Password *
+              {t('Password *')}
               <div className="password-field">
                 <input
                   type="text"
@@ -149,7 +151,7 @@ const Register = () => {
                   type="button"
                   className="password-toggle"
                   onClick={() => setShowPassword((current) => !current)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? t('hidePassword') : t('showPassword')}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -157,7 +159,7 @@ const Register = () => {
             </label>
 
             <label className="field">
-              Confirm Password *
+              {t('Confirm Password *')}
               <input
                 type="text"
                 name="confirmPassword"
@@ -175,13 +177,13 @@ const Register = () => {
           </div>
           
           <label className="field">
-            Contact Number
+            {t('Contact Number')}
             <input name="contactNumber" value={formData.contactNumber} onChange={handleChange} />
           </label>
           
           <label className="field">
-            Designation
-            <input name="designation" placeholder="e.g. Drill Operator" value={formData.designation} onChange={handleChange} />
+            {t('Designation')}
+            <input name="designation" placeholder={t('e.g. Drill Operator')} value={formData.designation} onChange={handleChange} />
           </label>
           
 
@@ -190,20 +192,20 @@ const Register = () => {
         </div>
         
         <button className="primary" type="submit" disabled={loading} style={{ marginTop: '16px' }}>
-          {loading ? 'Registering...' : 'Register'}
+          {loading ? t('signingUp') : t('signUp')}
         </button>
 
         <div className="auth-divider">
-          <span>or</span>
+          <span>{t('or')}</span>
         </div>
 
         <button className="google-login-btn" type="button" onClick={handleGoogleRegister} disabled={loading}>
           <span className="google-mark">G</span>
-          Continue with Google
+          {t('Continue with Google')}
         </button>
 
         <p className="auth-footer">
-          Already have an account? <Link to="/login">Sign in here</Link>
+          {t('alreadyHaveAccountSignInHere')}
         </p>
       </form>
     </div>

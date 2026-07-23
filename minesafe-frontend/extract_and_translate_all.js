@@ -1,15 +1,20 @@
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
+import { languages } from './src/context/languages.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Target languages
-const targetLanguages = ['hi', 'te', 'ta', 'ml', 'kn', 'bn', 'es', 'fr', 'ar'];
+const targetLanguages = languages.map((lang) => lang.code).filter((code) => code !== 'en');
 
 // Directories to scan
 const scanDirs = [
-  'src/pages',
-  'src/layouts',
-  'src/components',
-  'src/routes'
+  path.join(__dirname, 'src/pages'),
+  path.join(__dirname, 'src/layouts'),
+  path.join(__dirname, 'src/components'),
+  path.join(__dirname, 'src/routes')
 ];
 
 // Helper to recursively list JSX files
@@ -80,6 +85,42 @@ function isValidText(text) {
 }
 
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+const googleApiKey = process.env.MINESAFE_TRANSLATION_GOOGLE_API_KEY || '';
+const googleEndpoint = process.env.MINESAFE_TRANSLATION_ENDPOINT || 'https://translation.googleapis.com/language/translate/v2';
+const sourceLanguage = process.env.MINESAFE_TRANSLATION_SOURCE_LANGUAGE || 'en';
+const isRetryableStatus = (status) => [429, 500, 503].includes(status);
+
+if (!googleApiKey) {
+  throw new Error('Missing MINESAFE_TRANSLATION_GOOGLE_API_KEY. Set it before running the translation generator.');
+}
+
+const buildGoogleTranslateUrl = (targetLanguage, texts) => {
+  const params = new URLSearchParams({
+    key: googleApiKey,
+    target: targetLanguage,
+    source: sourceLanguage,
+    format: 'text'
+  });
+
+  texts.forEach((text) => params.append('q', text));
+  return `${googleEndpoint}?${params.toString()}`;
+};
+
+async function translateTexts(targetLanguage, texts) {
+  const res = await fetch(buildGoogleTranslateUrl(targetLanguage, texts), {
+    method: 'POST'
+  });
+  const data = await res.json();
+
+  if (!res.ok) {
+    const message = data?.error?.message || `Translation request failed with status ${res.status}`;
+    const error = new Error(message);
+    error.status = res.status;
+    throw error;
+  }
+
+  return data?.data?.translations?.map((item) => item.translatedText) || [];
+}
 
 async function run() {
   const allStrings = new Set();
@@ -98,7 +139,7 @@ async function run() {
   console.log(`Extracted ${extractedList.length} unique English strings from codebase.`);
 
   // Load existing translations
-  const filepath = 'src/context/generated_translations.json';
+  const filepath = path.join(__dirname, 'src/context/generated_translations.json');
   let result = {};
   if (fs.existsSync(filepath)) {
     result = JSON.parse(fs.readFileSync(filepath, 'utf8'));
@@ -112,33 +153,32 @@ async function run() {
     const missingKeys = extractedList.filter(key => !result[lang][key]);
     console.log(`Found ${missingKeys.length} new keys to translate to ${lang}.`);
 
-    const chunkSize = 3;
+    const chunkSize = 50;
     for (let i = 0; i < missingKeys.length; i += chunkSize) {
       const chunk = missingKeys.slice(i, i + chunkSize);
-      await Promise.all(
-        chunk.map(async (text) => {
-          let attempts = 3;
-          while (attempts > 0) {
-            try {
-              const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|${lang}`);
-              const data = await res.json();
-              if (data?.responseData?.translatedText) {
-                result[lang][text] = data.responseData.translatedText;
-                console.log(`[${lang}] "${text}" -> "${result[lang][text]}"`);
-                break;
-              }
-            } catch (e) {
-              console.error(`Error translating "${text}" to ${lang}, retrying...`, e);
+      let attempts = 3;
+      while (attempts > 0) {
+        try {
+          const translatedTexts = await translateTexts(lang, chunk);
+          translatedTexts.forEach((translatedText, index) => {
+            const sourceText = chunk[index];
+            if (translatedText) {
+              result[lang][sourceText] = translatedText;
+              console.log(`[${lang}] "${sourceText}" -> "${translatedText}"`);
             }
+          });
+          break;
+        } catch (e) {
+          if (isRetryableStatus(e.status) && attempts > 1) {
+            console.error(`Retryable translation error for ${lang}, chunk starting with "${chunk[0]}":`, e.message);
             attempts--;
-            await delay(1000);
+            await delay(1500);
+            continue;
           }
-          if (!result[lang][text]) {
-            result[lang][text] = text; // fallback
-          }
-        })
-      );
-      await delay(500); // Throttling delay to avoid MyMemory rate limits
+          throw e;
+        }
+      }
+      await delay(200);
     }
 
     fs.writeFileSync(filepath, JSON.stringify(result, null, 2));
@@ -147,4 +187,6 @@ async function run() {
   console.log("Done! All codebase text strings pre-translated and merged.");
 }
 
-run();
+if (process.argv[1] === __filename) {
+  run();
+}

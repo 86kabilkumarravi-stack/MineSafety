@@ -1,104 +1,12 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
+import api from '../services/api';
 import generatedTranslations from './generated_translations.json';
+import { languages } from './languages';
 
 const LanguageContext = createContext(null);
 
-export const languages = [
-  { code: 'en', name: 'English' },
-  { code: 'hi', name: 'हिन्दी (Hindi)' },
-  { code: 'te', name: 'తెలుగు (Telugu)' },
-  { code: 'ta', name: 'தமிழ் (Tamil)' },
-  { code: 'ml', name: 'മലയാളം (Malayalam)' },
-  { code: 'kn', name: 'ಕನ್ನಡ (Kannada)' },
-  { code: 'bn', name: 'বাংলা (Bengali)' },
-  { code: 'es', name: 'Español (Spanish)' },
-  { code: 'fr', name: 'Français (French)' },
-  { code: 'ar', name: 'العربية (Arabic)' },
-  { code: 'af', name: 'Afrikaans' },
-  { code: 'sq', name: 'Shqip (Albanian)' },
-  { code: 'am', name: 'አማርኛ (Amharic)' },
-  { code: 'hy', name: 'Հայերեն (Armenian)' },
-  { code: 'as', name: 'অસમীয়া (Assamese)' },
-  { code: 'az', name: 'Azərbaycan (Azerbaijani)' },
-  { code: 'eu', name: 'Euskara (Basque)' },
-  { code: 'be', name: 'Беларуская (Belarusian)' },
-  { code: 'bs', name: 'Bosanski (Bosnian)' },
-  { code: 'bg', name: 'Български (Bulgarian)' },
-  { code: 'ca', name: 'Català (Catalan)' },
-  { code: 'zh-CN', name: '简体中文 (Chinese)' },
-  { code: 'zh-TW', name: '繁體中文 (Chinese Traditional)' },
-  { code: 'hr', name: 'Hrvatski (Croatian)' },
-  { code: 'cs', name: 'Čeština (Czech)' },
-  { code: 'da', name: 'Dansk (Danish)' },
-  { code: 'nl', name: 'Nederlands (Dutch)' },
-  { code: 'eo', name: 'Esperanto' },
-  { code: 'et', name: 'Eesti (Estonian)' },
-  { code: 'fi', name: 'Suomi (Finnish)' },
-  { code: 'gl', name: 'Galego (Galician)' },
-  { code: 'ka', name: 'ქართული (Georgian)' },
-  { code: 'de', name: 'Deutsch (German)' },
-  { code: 'el', name: 'Ελληνικά (Greek)' },
-  { code: 'gu', name: 'ગુજરાતી (Gujarati)' },
-  { code: 'he', name: 'עברית (Hebrew)' },
-  { code: 'hu', name: 'Magyar (Hungarian)' },
-  { code: 'is', name: 'Íslenska (Icelandic)' },
-  { code: 'id', name: 'Bahasa Indonesia (Indonesian)' },
-  { code: 'ga', name: 'Gaeilge (Irish)' },
-  { code: 'it', name: 'Italiano (Italian)' },
-  { code: 'ja', name: '日本語 (Japanese)' },
-  { code: 'kk', name: 'Қазақ тіლი (Kazakh)' },
-  { code: 'km', name: 'ខ្មែរ (Khmer)' },
-  { code: 'ko', name: '한국어 (Korean)' },
-  { code: 'ku', name: 'Kurdî (Kurdish)' },
-  { code: 'ky', name: 'Кыргызча (Kyrgyz)' },
-  { code: 'lo', name: 'ລາວ (Lao)' },
-  { code: 'la', name: 'Latina (Latin)' },
-  { code: 'lv', name: 'Latviešu (Latvian)' },
-  { code: 'lt', name: 'Lietuvių (Lithuanian)' },
-  { code: 'mk', name: 'Македонски (Macedonian)' },
-  { code: 'ms', name: 'Bahasa Melayu (Malay)' },
-  { code: 'mt', name: 'Malti (Maltese)' },
-  { code: 'mi', name: 'Māori' },
-  { code: 'mr', name: 'मराठी (Marathi)' },
-  { code: 'mn', name: 'Монгол (Mongolian)' },
-  { code: 'my', name: 'မြန်မာ (Burmese)' },
-  { code: 'ne', name: 'नेपाली (Nepali)' },
-  { code: 'no', name: 'Norsk (Norwegian)' },
-  { code: 'or', name: 'ଓଡ଼ಿଆ (Odia)' },
-  { code: 'ps', name: 'پښتو (Pashto)' },
-  { code: 'fa', name: 'فارسی (Persian)' },
-  { code: 'pl', name: 'Polski (Polish)' },
-  { code: 'pt', name: 'Português (Portuguese)' },
-  { code: 'pa', name: 'ਪੰਜਾਬੀ (Punjabi)' },
-  { code: 'ro', name: 'Română (Romanian)' },
-  { code: 'ru', name: 'Русский (Russian)' },
-  { code: 'sm', name: 'Gagana Samoa (Samoan)' },
-  { code: 'gd', name: 'Gàidhlig (Scots Gaelic)' },
-  { code: 'sr', name: 'Српски (Serbian)' },
-  { code: 'st', name: 'Sesotho' },
-  { code: 'sn', name: 'ChiShona (Shona)' },
-  { code: 'sd', name: 'سنڌي (Sindhi)' },
-  { code: 'si', name: 'සිංಹල (Sinhala)' },
-  { code: 'sk', name: 'Slovenčina (Slovak)' },
-  { code: 'sl', name: 'Slovenščina (Slovenian)' },
-  { code: 'so', name: 'Soomaali (Somali)' },
-  { code: 'su', name: 'Basa Sunda (Sundanese)' },
-  { code: 'sw', name: 'Kiswahili (Swahili)' },
-  { code: 'sv', name: 'Svenska (Swedish)' },
-  { code: 'tg', name: 'Тоҷикӣ (Tajik)' },
-  { code: 'th', name: 'ไทย (Thai)' },
-  { code: 'tr', name: 'Türkçe (Turkish)' },
-  { code: 'uk', name: 'Українська (Ukrainian)' },
-  { code: 'ur', name: 'اردو (Urdu)' },
-  { code: 'uz', name: 'Oʻzbek (Uzbek)' },
-  { code: 'vi', name: 'Tiếng Việt (Vietnamese)' },
-  { code: 'cy', name: 'Cymraeg (Welsh)' },
-  { code: 'xh', name: 'isiXhosa (Xhosa)' },
-  { code: 'yi', name: 'ייִדיش (Yiddish)' },
-  { code: 'yo', name: 'Yorùbá (Yoruba)' },
-  { code: 'zu', name: 'isiZulu (Zulu)' }
-];
+const supportedLanguageCodes = new Set(languages.map((lang) => lang.code));
 
 const baseTranslations = {
   en: {
@@ -120,6 +28,9 @@ const baseTranslations = {
     createAccount: "Create Account",
     liveTelemetry: "Live Telemetry Feed",
     systemNormal: "SYSTEM NORMAL",
+    mineSafetyOperations: "Mine safety operations",
+    lightMode: "Light mode",
+    darkMode: "Dark mode",
     activeMiners: "Active Miners",
     atmosphericSafety: "Atmospheric Safety",
     avgTemp: "Avg Mine Temp",
@@ -131,6 +42,20 @@ const baseTranslations = {
     liveEquipmentLogs: "Live Equipment Logs",
     login: "Login",
     signUp: "Sign Up",
+    safetyOperationsConsole: "Safety operations console",
+    goToDashboard: "Go to Dashboard",
+    signingIn: "Signing in...",
+    signingUp: "Signing up...",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+    invalidCredentials: "Invalid credentials",
+    passwordTooShort: "Password must be at least 6 characters long",
+    passwordsDoNotMatch: "Passwords do not match",
+    registrationSuccessfulRedirecting: "Registration successful! Redirecting to login...",
+    registrationFailed: "Registration failed",
+    googleSignInNotConfigured: "Google sign-in is not configured yet. Add VITE_GOOGLE_AUTH_URL after enabling Google OAuth on the backend.",
+    googleSignUpNotConfigured: "Google sign-up is not configured yet. Add VITE_GOOGLE_AUTH_URL after enabling Google OAuth on the backend.",
+    alreadyHaveAccountSignInHere: "Already have an account? Sign in here",
     heroDescription: "An intelligent, real-time safety companion for underground mining. Protect your shift with instant equipment audits, automated compliance checklists, live hazard logs, and site-wide emergency SOS dispatch.",
     workerFirstSafety: "WORKER-FIRST SAFETY TELEMETRY",
 
@@ -180,6 +105,9 @@ const baseTranslations = {
     createAccount: "खाता बनाएं",
     liveTelemetry: "लाइव टेलीमेट्री फीड",
     systemNormal: "सिस्टम सामान्य",
+    mineSafetyOperations: "खनन सुरक्षा संचालन",
+    lightMode: "लाइट मोड",
+    darkMode: "डार्क मोड",
     activeMiners: "सक्रिय खनिक",
     atmosphericSafety: "वायुमंडलीय सुरक्षा",
     avgTemp: "औसत तापमान",
@@ -191,6 +119,20 @@ const baseTranslations = {
     liveEquipmentLogs: "लाइव उपकरण लॉग",
     login: "लॉगिन",
     signUp: "साइन अप",
+    safetyOperationsConsole: "सुरक्षा संचालन कंसोल",
+    goToDashboard: "डैशबोर्ड पर जाएं",
+    signingIn: "साइन इन किया जा रहा है...",
+    signingUp: "साइन अप किया जा रहा है...",
+    showPassword: "पासवर्ड दिखाएँ",
+    hidePassword: "पासवर्ड छिपाएँ",
+    invalidCredentials: "अमान्य क्रेडेंशियल्स",
+    passwordTooShort: "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए",
+    passwordsDoNotMatch: "पासवर्ड मेल नहीं खाते",
+    registrationSuccessfulRedirecting: "पंजीकरण सफल! लॉगिन पर भेजा जा रहा है...",
+    registrationFailed: "पंजीकरण विफल",
+    googleSignInNotConfigured: "Google साइन-इन अभी कॉन्फ़िगर नहीं है। बैकएंड पर Google OAuth सक्षम करने के बाद VITE_GOOGLE_AUTH_URL जोड़ें।",
+    googleSignUpNotConfigured: "Google साइन-अप अभी कॉन्फ़िगर नहीं है। बैकएंड पर Google OAuth सक्षम करने के बाद VITE_GOOGLE_AUTH_URL जोड़ें।",
+    alreadyHaveAccountSignInHere: "पहले से खाता है? यहाँ साइन इन करें",
     heroDescription: "भूमिगत खनन के लिए एक बुद्धिमान, वास्तविक समय सुरक्षा साथी। तत्काल उपकरण ऑडिट, स्वचालित अनुपालन चेकलिस्ट, लाइव खतरे के लॉग और साइट-व्यापी आपातकालीन एसओएस प्रेषण के साथ अपनी पाली की रक्षा करें।",
     workerFirstSafety: "कर्मचारी-प्रथम सुरक्षा टेलीमेट्री",
 
@@ -716,12 +658,21 @@ Object.keys(generatedTranslations).forEach((lang) => {
 });
 
 const englishTranslations = translations.en;
+const staticTranslatedToEnglish = new Map();
+
+Object.entries(translations).forEach(([, dictionary]) => {
+  Object.entries(dictionary).forEach(([englishKey, translatedText]) => {
+    if (!staticTranslatedToEnglish.has(translatedText)) {
+      staticTranslatedToEnglish.set(translatedText, englishTranslations[englishKey] || englishKey);
+    }
+  });
+});
 
 export const LanguageProvider = ({ children }) => {
   const location = useLocation();
   const [language, setLanguageState] = useState(() => {
     const saved = localStorage.getItem('minesafeLang');
-    return saved && translations[saved] ? saved : 'en';
+    return saved && supportedLanguageCodes.has(saved) ? saved : 'en';
   });
 
   const [translationsCache, setTranslationsCache] = useState(() => {
@@ -730,28 +681,60 @@ export const LanguageProvider = ({ children }) => {
   });
 
   const activeTextFetches = useRef(new Set());
+  const originalTextCache = useRef(new WeakMap());
+
+  const getCachedEnglishSource = (translatedText) => {
+    if (!translatedText) return null;
+
+    for (const languageCache of Object.values(translationsCache)) {
+      for (const [sourceText, translatedValue] of Object.entries(languageCache || {})) {
+        if (translatedValue === translatedText) {
+          return sourceText;
+        }
+      }
+    }
+
+    return staticTranslatedToEnglish.get(translatedText) || null;
+  };
+
+  const getOriginalEnglishText = (node) => {
+    const currentText = node.nodeValue?.trim();
+    if (!currentText) return null;
+
+    return (
+      originalTextCache.current.get(node) ||
+      node._translatedSource ||
+      getCachedEnglishSource(currentText) ||
+      currentText
+    );
+  };
 
   const setLanguage = (lang) => {
-    if (translations[lang] || lang === 'en') {
+    if (supportedLanguageCodes.has(lang) || lang === 'en') {
       setLanguageState(lang);
       localStorage.setItem('minesafeLang', lang);
     }
   };
 
   const fetchTextTranslation = async (langCode, text) => {
-    if (activeTextFetches.current.has(text)) return;
-    activeTextFetches.current.add(text);
+    const fetchKey = `${langCode}::${text}`;
+    if (activeTextFetches.current.has(fetchKey)) return;
+    activeTextFetches.current.add(fetchKey);
 
     try {
-      const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|${langCode}`);
-      const data = await res.json();
-      if (data?.responseData?.translatedText) {
+      const res = await api.post('/translate', {
+        texts: [text],
+        targetLanguage: langCode,
+        sourceLanguage: 'en'
+      });
+      const translatedText = res?.data?.translations?.[0];
+      if (translatedText) {
         setTranslationsCache(prev => {
           const next = {
             ...prev,
             [langCode]: {
               ...(prev[langCode] || {}),
-              [text]: data.responseData.translatedText
+              [text]: translatedText
             }
           };
           localStorage.setItem('minesafeTranslationsCache', JSON.stringify(next));
@@ -761,47 +744,53 @@ export const LanguageProvider = ({ children }) => {
     } catch (error) {
       console.error(`Failed to translate text node "${text}" to ${langCode}:`, error);
     } finally {
-      activeTextFetches.current.delete(text);
+      activeTextFetches.current.delete(fetchKey);
     }
   };
 
   useEffect(() => {
-    if (language === 'en') {
-      const wasNotEn = localStorage.getItem('minesafeWasNotEn');
-      if (wasNotEn === 'true') {
-        localStorage.setItem('minesafeWasNotEn', 'false');
-        window.location.reload();
-      }
+    const isPublicRoute =
+      location.pathname === '/' ||
+      location.pathname.startsWith('/login') ||
+      location.pathname.startsWith('/register');
+
+    if (isPublicRoute) {
       return;
     }
 
-    localStorage.setItem('minesafeWasNotEn', 'true');
-
     const translateNode = (node) => {
-      const text = node.nodeValue?.trim();
-      if (!text || text.length < 2) return;
-      if (/^[0-9:\-\.\s]+$/.test(text)) return;
-      if (node._translatedLang === language) return;
+      const currentText = node.nodeValue?.trim();
+      if (!currentText || currentText.length < 2) return;
+      if (/^[0-9:\-\.\s]+$/.test(currentText)) return;
+
+      const originalText = getOriginalEnglishText(node);
+      if (!originalTextCache.current.has(node)) {
+        originalTextCache.current.set(node, originalText);
+      }
+
+      if (node._translatedLang === language && node._translatedSource === originalText) return;
 
       // 1. Check direct hardcoded dictionary first (merged translations)
-      const dictMatch = translations[language]?.[text];
+      const dictMatch = translations[language]?.[originalText];
       if (dictMatch) {
         node.nodeValue = dictMatch;
         node._translatedLang = language;
+        node._translatedSource = originalText;
       } else {
         // 2. Check dynamic JIT cache next
-        const cached = translationsCache[language]?.[text];
+        const cached = translationsCache[language]?.[originalText];
         if (cached) {
           node.nodeValue = cached;
           node._translatedLang = language;
+          node._translatedSource = originalText;
         } else {
           // 3. Request dynamic JIT translation
-          fetchTextTranslation(language, text);
+          fetchTextTranslation(language, originalText);
         }
       }
     };
 
-    const walkAndTranslate = (root) => {
+    const walkTextNodes = (root, handler) => {
       const walker = document.createTreeWalker(
         root,
         NodeFilter.SHOW_TEXT,
@@ -817,15 +806,46 @@ export const LanguageProvider = ({ children }) => {
                 return NodeFilter.FILTER_REJECT;
               }
             }
-            return NodeFilter.SHOW_TEXT;
+            return NodeFilter.FILTER_ACCEPT;
           }
         }
       );
 
       let node;
       while ((node = walker.nextNode())) {
-        translateNode(node);
+        handler(node);
       }
+    };
+
+    if (language === 'en') {
+      walkTextNodes(document.body, (node) => {
+        const originalText = getOriginalEnglishText(node);
+        if (originalText && node.nodeValue !== originalText) {
+          node.nodeValue = originalText;
+        }
+        if (originalText) {
+          originalTextCache.current.set(node, originalText);
+        }
+        delete node._translatedLang;
+        delete node._translatedSource;
+      });
+      return;
+    }
+
+    walkTextNodes(document.body, (node) => {
+      const originalText = getOriginalEnglishText(node);
+      if (originalText && node.nodeValue !== originalText) {
+        node.nodeValue = originalText;
+      }
+      if (originalText) {
+        originalTextCache.current.set(node, originalText);
+      }
+      delete node._translatedLang;
+      delete node._translatedSource;
+    });
+
+    const walkAndTranslate = (root) => {
+      walkTextNodes(root, translateNode);
     };
 
     // Initial pass
@@ -876,6 +896,8 @@ export const LanguageProvider = ({ children }) => {
         const cached = translationsCache[language]?.[englishText];
         if (cached) {
           translated = cached;
+        } else {
+          fetchTextTranslation(language, englishText);
         }
       }
     }

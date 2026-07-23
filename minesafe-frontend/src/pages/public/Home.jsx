@@ -131,7 +131,7 @@ const Home = () => {
           <BrandLogo size={56} />
           <div>
             <strong>MineSafe</strong>
-            <small>Mine safety operations</small>
+            <small>{t('mineSafetyOperations')}</small>
           </div>
         </Link>
         <div className="home-actions">
@@ -139,14 +139,14 @@ const Home = () => {
           <button
             type="button"
             className="theme-toggle-btn"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${isDarkMode ? 'light' : 'dark'} mode`}
-          >
-            {isDarkMode ? <SunMedium size={16} /> : <Moon size={16} />}
-            <span>{isDarkMode ? 'Light mode' : 'Dark mode'}</span>
-          </button>
+          onClick={toggleTheme}
+          aria-label={`Switch to ${isDarkMode ? t('lightMode') : t('darkMode')}`}
+        >
+          {isDarkMode ? <SunMedium size={16} /> : <Moon size={16} />}
+          <span>{isDarkMode ? t('lightMode') : t('darkMode')}</span>
+        </button>
           {user && role ? (
-            <Link to={`/${role.toLowerCase()}`} className="home-primary-btn">{t('Dashboard')}</Link>
+            <Link to={`/${role.toLowerCase()}`} className="home-primary-btn">{t('dashboard')}</Link>
           ) : (
             <>
               <Link to="/login" className="home-link-btn">{t('login')}</Link>
@@ -168,7 +168,7 @@ const Home = () => {
             <div className="home-cta-row fadeInUp-4">
               {user && role ? (
                 <Link to={`/${role.toLowerCase()}`} className="home-primary-btn large">
-                  {t('Go to Dashboard')} <ArrowRight size={18} style={{ marginLeft: 8 }} />
+                  {t('goToDashboard')} <ArrowRight size={18} style={{ marginLeft: 8 }} />
                 </Link>
               ) : (
                 <>

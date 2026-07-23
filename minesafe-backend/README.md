@@ -51,9 +51,12 @@ export MINESAFE_DB_URL=jdbc:mariadb://localhost:3306/minesafe
 export MINESAFE_DB_USERNAME=root
 export MINESAFE_DB_PASSWORD=Root@123
 export MINESAFE_JWT_SECRET=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+export MINESAFE_TRANSLATION_GOOGLE_API_KEY=<your-google-cloud-translate-key>
 ```
 
 For production, replace the database password and JWT secret. Keep `MINESAFE_DDL_AUTO=validate` or use a migration tool after the schema is stable.
+
+The translation endpoint uses Google Cloud Translation and supports the language list exposed by the frontend. If you need a different endpoint, set `MINESAFE_TRANSLATION_ENDPOINT`, but the default is the standard Google API URL.
 
 ## Run
 

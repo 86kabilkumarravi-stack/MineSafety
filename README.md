@@ -16,6 +16,8 @@ sudo systemctl enable --now mariadb
 
 The backend needs the JDK devel package, not only the Java runtime, because Maven requires `javac`.
 
+If you want the multilingual translation flow to work, set `MINESAFE_TRANSLATION_GOOGLE_API_KEY` before running the backend. The frontend and generator both call through that translation service.
+
 ## Database Setup
 
 ```bash

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import * as authService from '../../services/authService';
 import BrandLogo from '../../components/common/BrandLogo';
 import LanguageSelector from '../../components/common/LanguageSelector';
@@ -13,6 +14,7 @@ const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -24,7 +26,7 @@ const Login = () => {
       const role = user.roleName.replace('ROLE_', '').toLowerCase();
       navigate(`/${role}`);
     } catch (err) {
-      setError(err.response?.data?.message || err.message || 'Invalid credentials');
+      setError(err.response?.data?.message || err.message || t('invalidCredentials'));
     } finally {
       setLoading(false);
     }
@@ -33,7 +35,7 @@ const Login = () => {
   const handleGoogleLogin = () => {
     const googleAuthUrl = authService.getGoogleAuthUrl();
     if (!googleAuthUrl) {
-      setError('Google sign-in is not configured yet. Add VITE_GOOGLE_AUTH_URL after enabling Google OAuth on the backend.');
+      setError(t('googleSignInNotConfigured'));
       return;
     }
     window.location.href = googleAuthUrl;
@@ -65,14 +67,14 @@ const Login = () => {
           <BrandLogo size={52} />
           <div>
             <strong>MineSafe</strong>
-            <small>Safety operations console</small>
+            <small>{t('safetyOperationsConsole')}</small>
           </div>
         </div>
         
         {error && <div className="notice error-msg">{error}</div>}
         
         <label className="field">
-          Username
+          {t('Username')}
           <input 
             type="text" 
             name="username"
@@ -86,7 +88,7 @@ const Login = () => {
         </label>
         
         <label className="field">
-          Password
+          {t('Password')}
           <div className="password-field">
             <input 
               type="text" 
@@ -105,7 +107,7 @@ const Login = () => {
               type="button"
               className="password-toggle"
               onClick={() => setShowPassword((current) => !current)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? t('hidePassword') : t('showPassword')}
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
@@ -113,20 +115,20 @@ const Login = () => {
         </label>
         
         <button className="primary" type="submit" disabled={loading}>
-          {loading ? 'Signing in...' : 'Sign in'}
+          {loading ? t('signingIn') : t('Sign in')}
         </button>
 
         <div className="auth-divider">
-          <span>or</span>
+          <span>{t('or')}</span>
         </div>
 
         <button className="google-login-btn" type="button" onClick={handleGoogleLogin} disabled={loading}>
           <span className="google-mark">G</span>
-          Continue with Google
+          {t('Continue with Google')}
         </button>
 
         <p className="auth-footer">
-          New to MineSafe? <Link to="/register">Register here</Link>
+          {t('New to MineSafe? Register here')}
         </p>
       </form>
     </div>
